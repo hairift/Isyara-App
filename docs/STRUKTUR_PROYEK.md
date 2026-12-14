@@ -7,18 +7,20 @@ Isyara-App/
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml
-│       │   ├── assets/models/            # Bundel MediaPipe .task, LiteRT .tflite, & metadata JSON
+│       │   ├── assets/
+│       │   │   ├── data/                 # Aset koordinat animasi gerakan BISINDO (animasi_isyarat_bisindo.json)
+│       │   │   └── models/               # Bundel MediaPipe .task, LiteRT .tflite, & metadata JSON
 │       │   ├── java/id/isyara/app/
 │       │   │   ├── IsyaraAplikasi.kt     # Application class Hilt & WorkManager
 │       │   │   ├── AktivitasUtama.kt     # NavHost Compose & tema aksesibel dinamis
 │       │   │   ├── inti/
 │       │   │   │   ├── ai/               # MesinInferensiLiteRt, PenghalusPrediksi, DekoderKalimatBisindo
-│       │   │   │   ├── desain/           # TemaIsyara (4 tema + 4 mode buta warna), KomponenDasar
+│       │   │   │   ├── desain/           # TemaIsyara, KomponenDasar, KomponenAnimasiIsyarat
 │       │   │   │   ├── di/               # Modul Hilt (BasisData, Repositori)
 │       │   │   │   ├── kamera/           # PengelolaKamera (CameraX)
 │       │   │   │   ├── media/            # PengolahVideoStudio (Media3 Transformer & .srt)
 │       │   │   │   ├── pekerja/          # Worker WorkManager verifikasi paket luring
-│       │   │   │   └── visi/             # EkstraktorLandmarkMediaPipe, NormalisatorLandmark
+│       │   │   │   └── visi/             # EkstraktorLandmarkMediaPipe, NormalisatorLandmark, RepositoriAnimasiIsyarat
 │       │   │   ├── domain/
 │       │   │   │   ├── model/            # Entitas domain murni (Materi, Kamus, Prediksi, Preferensi)
 │       │   │   │   ├── repositori/       # Antarmuka kontrak repositori
@@ -41,7 +43,7 @@ Isyara-App/
 │       └── androidTest/                  # Pengujian UI Jetpack Compose
 ├── ml/
 │   ├── datasets/                         # Skrip pengunduhan terverifikasi & alat koleksi data consent
-│   ├── preprocessing/                    # Ekstraksi MediaPipe & normalisasi bit-per-bit identik Kotlin
+│   ├── preprocessing/                    # Ekstraksi MediaPipe, normalisasi identik Kotlin, & ekspor animasi
 │   ├── training/                         # Skrip eksperimen statis, dinamis, CTC+Beam Search, ekspor TFLite
 │   ├── evaluation/                       # Laporan JSON metrik eksperimen & unit test Python
 │   └── models/                           # Artefak .tflite FP32, FP16, dan INT8 hasil eksperimen

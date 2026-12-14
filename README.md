@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Inference-LiteRT%201.4.2%20Offline-0F172A?style=flat-square" alt="LiteRT 1.4.2" />
   <img src="https://img.shields.io/badge/Training-Python%20%2B%20PyTorch-1E40AF?style=flat-square&logo=pytorch&logoColor=white" alt="Python PyTorch" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT%20(Code)%20%7C%20CC%20BY--NC%204.0%20(Weights)-0B1F3A?style=flat-square" alt="License" /></a>
-  <a href="https://github.com/hairift/Isyara-App/releases"><img src="https://img.shields.io/badge/Release-v1.0.0-1D4ED8?style=flat-square" alt="Release v1.0.0" /></a>
+  <a href="https://github.com/hairift/Isyara-App/releases"><img src="https://img.shields.io/badge/Release-v1.0.1-1D4ED8?style=flat-square" alt="Release v1.0.1" /></a>
 </p>
 
 ---
@@ -53,11 +53,11 @@ Seluruh tangkapan layar berikut diambil langsung dari `app-release.apk` (`v1.0.0
 
 - **Onboarding Inklusif:** Pilihan bahasa isyarat (BISINDO atau pratinjau SIBI), nama panggilan lokal, tema kontras, skala teks, mode buta warna, dan preferensi umpan balik haptik.
 - **Beranda & Rekomendasi Belajar:** Ringkasan level XP, streak harian, kelanjutan materi terakhir, pintasan kamera AI, dan riwayat terjemahan terbaru.
-- **Akademi & Detail Materi:** `13` modul kurikulum BISINDO (Pemula, Menengah, Lanjut) plus `1` modul pratinjau SIBI, dilengkapi ilustrasi geometri sendi tangan vektor, tujuan pembelajaran, gerakan langkah demi langkah, dan catatan ekspresi non-manual.
-- **Kamus Isyarat Luring (`39` Entri):** Pencarian kata lokal secara instan, filter kategori, lencana dukungan AI kamera, penanda favorit, dan riwayat pencarian SQLite.
-- **Kuis Evaluasi & Gamifikasi:** Kuis pilihan ganda berdasar tingkatan materi, penghitungan XP, level, serta pembukaan lencana pencapaian.
-- **AI Practice:** Latihan memperagakan 26 huruf alfabet BISINDO A-Z maupun 10 kata dinamis di depan kamera dengan evaluasi berbasis tingkat keyakinan model serta getar haptik saat target tercapai.
-- **ISYARA LIVE (Real-Time Translation):** Penerjemahan langsung luring untuk 26 huruf A-Z dan 10 kata inti BISINDO dengan indikator pelacakan kamera, penyangga sekuens temporal, penghalus prediksi (*smoothing*), penanda kata tidak pasti, tombol jeda/ulang/hapus/salin/simpan, dan sambungan ke Video Studio.
+- **Akademi & Detail Materi:** `13` modul kurikulum BISINDO (Pemula, Menengah, Lanjut) plus `1` modul pratinjau SIBI, dilengkapi **pemutar animasi sendi tangan & tubuh BISINDO nyata berbasis data** (`26` huruf A-Z dan `10` kata dinamis dengan kontrol putar/jeda & penggeser frame), tujuan pembelajaran, gerakan langkah demi langkah, dan catatan ekspresi non-manual.
+- **Kamus Isyarat Luring (`39` Entri):** Pencarian kata lokal secara instan, filter kategori, pratinjau animasi gerakan di dialog detail, lencana dukungan AI kamera, penanda favorit, dan riwayat pencarian SQLite.
+- **Kuis Evaluasi & Gamifikasi:** Kuis pilihan ganda berdasar tingkatan materi (disertai pratinjau animasi target pada soal praktik kamera), penghitungan XP, level, serta pembukaan lencana pencapaian.
+- **AI Practice:** Latihan memperagakan 26 huruf alfabet BISINDO A-Z maupun 10 kata dinamis di depan kamera dilengkapi **panel Contoh Gerakan Target animasi** tepat di layar latihan, evaluasi tingkat keyakinan model, serta getar haptik saat target tercapai.
+- **ISYARA LIVE (Real-Time Translation):** Penerjemahan langsung luring untuk 26 huruf A-Z dan 10 kata inti BISINDO dengan overlay titik sendi MediaPipe selaras rasio layar, indikator pelacakan kamera, penyangga sekuens temporal, penghalus prediksi (*smoothing*), penanda kata tidak pasti, tombol jeda/ulang/hapus/salin/simpan, dan panel bantu contoh gerakan.
 - **Video Studio (Sign to Video):** Perekaman kamera depan/belakang dengan hitung mundur 3 detik, jeda/lanjut rekaman, resolusi HD 720p / Full HD 1080p, overlay subtitle langsung, suntingan manual teks & gaya/posisi subtitle, ekspor MP4 luring via **Media3 Transformer**, ekspor berkas `.srt`, serta tombol bagikan ke aplikasi lain.
 - **Accessibility First:** Mode Terang, Gelap, Kontras Tinggi, 3 palet ramah buta warna (`Protanopia`, `Deuteranopia`, `Tritanopia`), skala huruf dinamis (`90%` sampai `150%`), opsi kurangi animasi, panduan posisi tangan/pencahayaan kamera, serta dukungan `TalkBack` dan label status berbasis ikon + teks + warna.
 - **Privasi & Offline-First 100%:** Tidak ada akun wajib, tidak ada peladen cloud wajib, frame kamera diproses hanya di RAM lalu segera dibuang, dan tombol hapus seluruh data lokal tersedia di Pengaturan.

@@ -1,6 +1,6 @@
 # Dokumentasi Pengujian & Quality Assurance (`PENGUJIAN`)
 
-Dokumen ini merangkum seluruh strategi, cakupan skenario, serta hasil pengujian aktual yang telah dijalankan pada repositori **ISYARA** per versi `1.0.0`. Seluruh hasil yang tercantum di bawah ini bersumber langsung dari eksekusi aktual di lingkungan pengembangan dan emulator Android (`QuranKu_AVD`, Android 16 / API 36, `x86_64`) tanpa angka fiktif.
+Dokumen ini merangkum seluruh strategi, cakupan skenario, serta hasil pengujian aktual yang telah dijalankan pada repositori **ISYARA** per pembaruan `v1.0.1`. Seluruh hasil yang tercantum di bawah ini bersumber langsung dari eksekusi aktual di lingkungan pengembangan dan emulator Android (`QuranKu_AVD`, Android 16 / API 36, `x86_64`) tanpa angka fiktif.
 
 ---
 
@@ -8,12 +8,12 @@ Dokumen ini merangkum seluruh strategi, cakupan skenario, serta hasil pengujian 
 
 | Kategori Uji | Perintah Eksekusi | Cakupan | Status Aktual |
 |---|---|---|---|
-| **Unit Test Android (JVM)** | `.\gradlew.bat testDebugUnitTest --offline` | 7 pengujian inti Kotlin (`UjiUnitIsyara`) | **7/7 Lolos** (`0 gagal`, `0 dilewati`, durasi `0.128 d`) |
+| **Unit Test Android (JVM)** | `.\gradlew.bat testDebugUnitTest --offline` | 8 pengujian inti Kotlin (`UjiUnitIsyara`) | **8/8 Lolos** (`0 gagal`, `0 dilewati`, durasi `1.083 d`) |
 | **Unit Test Pipeline ML (Python)** | `python -u ml/evaluation/uji_pipeline_ml.py` | 4 pengujian normalisasi, TFLite inference, CTC Beam Search | **4/4 Lolos** (`0 gagal`, durasi `0.997 d`) |
 | **Audit Kontras Aksesibilitas** | `python scripts/verifikasi_kontras.py` | 15 pasangan warna WCAG 2.x (Terang, Gelap, Kontras Tinggi, Buta Warna) | **15/15 PASS** (teks min `6.70:1`, batas UI `4.76:1`) |
-| **UI Test Compose (Batch)** | `am instrument -w -e class id.isyara.app.UjiAntarmukaIsyara` | 4 skenario Compose UI (`UjiAntarmukaIsyara`) | **3/4 Lolos**, 1 gagal teardown `ActivityScenario` (timeout CPU) |
-| **UI Test Compose (Ulang Terisolasi)** | `am instrument -w -e class ...#ujiBerandaMenampilkanFokusDanAksi` | Uji klik & fokus layar Beranda terisolasi | **1/1 Lolos** (`OK (1 test)`, durasi `40.213 d`) |
-| **Verifikasi APK Release Luring** | Instalasi `app-release.apk` (`airplane_mode_on=1`) | Cold start, navigasi 12 layar, tangkapan layar aktual, logcat | **Lolos navigasi 12 layar**, `0 Java Crash` (`AndroidRuntime:E`) |
+| **Uji Runtime MediaPipe & LiteRT (`androidTest`)** | `am instrument -w -e class ...#ujiInisialisasiMediaPipeDanLiteRtSertaAnimasiLuring` | Verifikasi aset 36 animasi BISINDO, 2 model `.tflite`, dan inisialisasi+deteksi `HandLandmarker` di Android | **1/1 Lolos** (`OK (1 test)`, durasi `14.547 d`) |
+| **UI Test Compose (`v1.0.0` Batch + Terisolasi)** | `am instrument -w -e class id.isyara.app.UjiAntarmukaIsyara` | 4 skenario Compose UI (`UjiAntarmukaIsyara`) | **3/4 Lolos** batch (1 timeout teardown CPU), **1/1 Lolos** rerun terisolasi (`40.213 d`) |
+| **Verifikasi MediaPipe pada APK Release (R8)** | Instalasi `app-release.apk` (`v1.0.1`) + `adb logcat -d -s IsyaraMediaPipe AndroidRuntime:E` | Memastikan aturan R8 tidak menghapus kelas refleksi Flogger/Protobuf MediaPipe | **Lolos:** `IsyaraMediaPipe: HandLandmarker berhasil dimuat secara luring.`, `0 crash` |
 
 ---
 
@@ -30,6 +30,7 @@ Berkas uji: [`app/src/test/java/id/isyara/app/UjiUnitIsyara.kt`](file:///d:/Proj
 | `ujiDekoderKalimatDanCtcBeamSearch` | Memvalidasi penyusunan kalimat dari glos (`Saya belajar`, `Siapa teman?`) serta dekoding CTC Prefix Beam Search (`[A, blank, A, B] -> ["A", "A", "B"]`). | Lolos |
 | `ujiUseCaseRekomendasiDanEvaluasiLatihan` | Menguji pemisahan bahasa BISINDO vs SIBI pada rekomendasi belajar, evaluasi target AI Practice (`skorPersen = 84`), dan kalkulasi level XP. | Lolos |
 | `ujiBangunSoalKuisDanSkor` | Memverifikasi pembangkitan soal kuis luring dari kamus lokal beserta validitas 4 opsi dan indeks kunci jawaban. | Lolos |
+| `ujiAsetAnimasiBisindoLengkapDanValid` | Memastikan `assets/data/animasi_isyarat_bisindo.json` lengkap memuat 36 kelas (`26` huruf A-Z dan `10` kata dinamis minimal 12 keyframe). | Lolos |
 
 ---
 
@@ -71,9 +72,10 @@ Audit otomatis dengan rumus luminansi relatif WCAG 2.1 pada skrip [`scripts/veri
 
 ## 6. Pengujian APK Release & Mode Pesawat pada Emulator
 
-- **Target Uji:** `app/build/outputs/apk/release/app-release.apk` (`R8 minification & resource shrinking` aktif, `lint.checkReleaseBuilds=false` pada konfigurasi build luring).
-- **Ukuran & Checksum:** `123.757.600` byte | SHA-256: `F71FC6675B214C33CF8B3DBEDC2B34A7871942081AF91C144093CC4808B0971D`.
-- **Verifikasi Luring:** Emulator dijalankan dengan `airplane_mode_on=1`. Seluruh fitur navigasi (Splash, Onboarding, Beranda, Akademi, Detail Materi, Kamus 39 entri, Progres, Aksesibilitas, Pengaturan, AI Practice, Video Studio, dan ISYARA LIVE) berhasil dirender dan diambil tangkapan layarnya ke [`docs/gambar/screenshot/`](file:///d:/Project-Kuliah/Isyara-App/docs/gambar/screenshot) tanpa galat `AndroidRuntime:E`.
+- **Target Uji (`v1.0.1`):** `app/build/outputs/apk/release/app-release.apk` (`R8 minification & resource shrinking` aktif, `lint.checkReleaseBuilds=false` pada konfigurasi build luring).
+- **Ukuran & Checksum (`v1.0.1`):** `124.432.966` byte | SHA-256: `07D326F9D84F93B0C6DDFF23C57A20E807824FE14620F288239EDCE6CE2B5490`.
+- **Verifikasi R8 & MediaPipe (`v1.0.1`):** Pada peluncuran `app-release.apk` di emulator API 36, `logcat` mengonfirmasi `IsyaraMediaPipe: HandLandmarker berhasil dimuat secara luring.` tanpa `NoClassDefFoundError` atau crash.
+- **Verifikasi Tangkapan Layar (`v1.0.0` Mode Pesawat):** Seluruh 12 layar utama dirender dalam mode pesawat ke [`docs/gambar/screenshot/`](file:///d:/Project-Kuliah/Isyara-App/docs/gambar/screenshot) tanpa galat `AndroidRuntime:E`.
 
 ### Keterbatasan yang Ditemukan Saat Pengujian
 1. **Perangkat Keras Kamera Emulator (`QuranKu_AVD`):** AVD hanya menyediakan kamera belakang emulasi (`hw.camera.front = none`), sehingga `PengelolaKamera.kt` secara otomatis melakukan *fallback* ke lensa belakang, dan pelacakan tangan nyata serta ekspor video MP4 dengan rekaman penutur manusia langsung belum terukur FPS dan latensi nyatanya di ponsel fisik.
