@@ -31,9 +31,9 @@ Berbeda dari sekadar aplikasi pendeteksi gambar alfabet tunggal, ISYARA memisahk
 
 ---
 
-## Tangkapan Layar Aktual Aplikasi (APK Release, Mode Pesawat)
+## Tangkapan Layar Aktual Aplikasi
 
-Seluruh tangkapan layar berikut diambil langsung dari `app-release.apk` (`v1.0.0`) yang berjalan luring di emulator Android API 36 (`airplane_mode_on`).
+Seluruh tangkapan layar berikut berasal langsung dari aplikasi **ISYARA** yang berjalan luring tanpa bergantung pada peladen cloud (layar `AI Practice`, `ISYARA LIVE`, dan `Video Studio` diambil langsung dari **perangkat Android fisik** kontributor dengan `v1.0.1` menunjukkan deteksi sendi tangan MediaPipe dan inferensi LiteRT `1 ms`, sedangkan layar modul lainnya diambil pada emulator Android API 36 mode pesawat).
 
 | Splash Screen | Onboarding (3 Langkah) | Beranda Dashboard | Akademi BISINDO |
 | :---: | :---: | :---: | :---: |
@@ -134,9 +134,10 @@ flowchart LR
    ```bash
    python ml/datasets/unduh_dataset.py
    ```
-3. Normalisasi fitur dan jalankan eksperimen:
+3. Normalisasi fitur, ekspor animasi koordinat BISINDO, dan jalankan eksperimen:
    ```bash
    python ml/preprocessing/normalisasi_isyara.py
+   python ml/preprocessing/ekspor_animasi_isyarat.py
    python ml/training/latih_statis_alfabet.py
    python ml/training/eksperimen_pytorch_dinamis.py
    python ml/training/ekspor_keras_dinamis.py
@@ -162,7 +163,7 @@ Lihat bagan lengkap repositori pada [`docs/STRUKTUR_PROYEK.md`](docs/STRUKTUR_PR
 
 ## Roadmap Berikutnya
 
-Detail lengkap tersedia di [`docs/ROADMAP.md`](docs/ROADMAP.md). Prioritas utama pengembangan pasca-`v1.0.0`:
+Detail lengkap tersedia di [`docs/ROADMAP.md`](docs/ROADMAP.md). Prioritas utama pengembangan pasca-`v1.0.1`:
 1. Koleksi dataset kalimat BISINDO kontinu bersama komunitas penutur Tuli menggunakan skrip persetujuan partisipan [`ml/datasets/alat_koleksi_data.py`](ml/datasets/alat_koleksi_data.py).
 2. Evaluasi FPS, suhu, konsumsi memori, dan akurasi kamera langsung di perangkat Android fisik beragam spesifikasi.
 3. Ekspansi model LiteRT ke 50+ frasa harian serta pengayaan video demonstrasi per kata di kamus luring.
