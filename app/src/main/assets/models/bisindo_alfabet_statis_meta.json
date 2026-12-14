@@ -1,0 +1,38 @@
+{
+  "nama_model": "ISYARA BISINDO Alfabet Statis A-Z",
+  "bahasa_isyarat": "BISINDO",
+  "daftar_label": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z"
+  ],
+  "dimensi_masukan": [
+    1,
+    136
+  ],
+  "ambang_keyakinan": 0.6,
+  "catatan_lisensi": "MIT License (Dataset Rhio Sutoyo, 520 citra A-Z)"
+}

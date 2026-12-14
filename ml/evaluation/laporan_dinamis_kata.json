@@ -1,0 +1,331 @@
+{
+  "dataset": {
+    "nama": "WL-BISINDO 10-Class Keypoints (CC BY-NC 4.0)",
+    "jumlah_kelas": 10,
+    "daftar_kelas": [
+      "apa",
+      "belajar",
+      "hari",
+      "maaf",
+      "makan",
+      "saya",
+      "siapa",
+      "teman",
+      "terima_kasih",
+      "tuli"
+    ],
+    "split_signer_independent": {
+      "train_signers": [
+        "signer0",
+        "signer1",
+        "signer2",
+        "signer3"
+      ],
+      "jumlah_train": 400,
+      "val_signer": [
+        "signer4"
+      ],
+      "jumlah_val": 100,
+      "test_unseen_signers": [
+        "signer5",
+        "signer6",
+        "signer7"
+      ],
+      "jumlah_test_unseen": 60
+    }
+  },
+  "perbandingan_arsitektur_pytorch": [
+    {
+      "arsitektur": "LSTM",
+      "durasi_latih_detik": 53.86,
+      "val_signer4_akurasi": 0.98,
+      "val_signer4_f1": 0.9799,
+      "test_unseen_akurasi": 0.7667,
+      "test_unseen_precision": 0.8314,
+      "test_unseen_recall": 0.7667,
+      "test_unseen_f1": 0.7729
+    },
+    {
+      "arsitektur": "BiLSTM",
+      "durasi_latih_detik": 69.91,
+      "val_signer4_akurasi": 0.99,
+      "val_signer4_f1": 0.99,
+      "test_unseen_akurasi": 0.8333,
+      "test_unseen_precision": 0.8464,
+      "test_unseen_recall": 0.8333,
+      "test_unseen_f1": 0.8247
+    },
+    {
+      "arsitektur": "GRU",
+      "durasi_latih_detik": 88.69,
+      "val_signer4_akurasi": 0.98,
+      "val_signer4_f1": 0.9804,
+      "test_unseen_akurasi": 0.9667,
+      "test_unseen_precision": 0.969,
+      "test_unseen_recall": 0.9667,
+      "test_unseen_f1": 0.9666
+    },
+    {
+      "arsitektur": "Transformer_Encoder",
+      "durasi_latih_detik": 96.85,
+      "val_signer4_akurasi": 1.0,
+      "val_signer4_f1": 1.0,
+      "test_unseen_akurasi": 0.9333,
+      "test_unseen_precision": 0.9464,
+      "test_unseen_recall": 0.9333,
+      "test_unseen_f1": 0.9279
+    }
+  ],
+  "evaluasi_model_ekspor_android": {
+    "arsitektur": "Temporal Conv1D + Multi-Head Self-Attention (TFLITE_BUILTINS)",
+    "val_signer4_f1": 0.9498,
+    "akurasi_seen_signers_data_test": 0.72,
+    "akurasi_unseen_signers": 0.8667,
+    "precision_macro_unseen": 0.8845,
+    "recall_macro_unseen": 0.8667,
+    "f1_macro_unseen": 0.8606,
+    "per_kelas_unseen": {
+      "apa": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6.0
+      },
+      "belajar": {
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1-score": 0.9230769230769231,
+        "support": 6.0
+      },
+      "hari": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1-score": 0.6666666666666666,
+        "support": 6.0
+      },
+      "maaf": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6.0
+      },
+      "makan": {
+        "precision": 0.7142857142857143,
+        "recall": 0.8333333333333334,
+        "f1-score": 0.7692307692307693,
+        "support": 6.0
+      },
+      "saya": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.8,
+        "support": 6.0
+      },
+      "siapa": {
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.6666666666666666,
+        "support": 6.0
+      },
+      "teman": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6.0
+      },
+      "terima_kasih": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1-score": 0.8571428571428571,
+        "support": 6.0
+      },
+      "tuli": {
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1-score": 0.9230769230769231,
+        "support": 6.0
+      },
+      "accuracy": 0.8666666666666667,
+      "macro avg": {
+        "precision": 0.8845238095238095,
+        "recall": 0.8666666666666666,
+        "f1-score": 0.8605860805860805,
+        "support": 60.0
+      },
+      "weighted avg": {
+        "precision": 0.8845238095238095,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.8605860805860807,
+        "support": 60.0
+      }
+    },
+    "confusion_matrix_unseen": [
+      [
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6
+      ]
+    ]
+  },
+  "eksperimen_ctc_beam_search": {
+    "catatan_jujur": "Evaluasi dilakukan pada rangkaian gabungan antar-glos dari signer uji tak terlihat (signer5..7) untuk memvalidasi algoritma CTC & Beam Search karena belum ada korpus kalimat kontinu BISINDO publik beranotasi frame.",
+    "durasi_latih_detik": 30.37,
+    "jumlah_aliran_uji": 60,
+    "wer_greedy": 0.6797,
+    "ser_greedy": 0.9333,
+    "wer_beam_search_5": 0.4771,
+    "ser_beam_search_5": 0.8167
+  },
+  "eksperimen_optimasi_litert": [
+    {
+      "mode_kuantisasi": "float32",
+      "ukuran_kb": 940.46,
+      "test_unseen_akurasi": 0.8667,
+      "test_unseen_f1": 0.8606,
+      "latensi_rata_ms": 0.595,
+      "selisih_probabilitas_maks": 1e-06,
+      "paritas_kelas_vs_keras": 1.0,
+      "jalur": "D:\\Project-Kuliah\\Isyara-App\\ml\\models\\bisindo_kata_dinamis_fp32.tflite"
+    },
+    {
+      "mode_kuantisasi": "float16",
+      "ukuran_kb": 480.73,
+      "test_unseen_akurasi": 0.8667,
+      "test_unseen_f1": 0.8606,
+      "latensi_rata_ms": 0.606,
+      "selisih_probabilitas_maks": 0.000911,
+      "paritas_kelas_vs_keras": 1.0,
+      "jalur": "D:\\Project-Kuliah\\Isyara-App\\ml\\models\\bisindo_kata_dinamis_fp16.tflite"
+    },
+    {
+      "mode_kuantisasi": "int8_dinamis",
+      "ukuran_kb": 257.38,
+      "test_unseen_akurasi": 0.8667,
+      "test_unseen_f1": 0.8606,
+      "latensi_rata_ms": 0.585,
+      "selisih_probabilitas_maks": 0.046432,
+      "paritas_kelas_vs_keras": 1.0,
+      "jalur": "D:\\Project-Kuliah\\Isyara-App\\ml\\models\\bisindo_kata_dinamis_int8.tflite"
+    }
+  ],
+  "model_terpilih_android": {
+    "mode": "float16",
+    "jalur_aset": "D:\\Project-Kuliah\\Isyara-App\\app\\src\\main\\assets\\models\\bisindo_kata_dinamis.tflite",
+    "ukuran_kb": 480.73
+  }
+}

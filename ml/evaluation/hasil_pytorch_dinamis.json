@@ -1,0 +1,53 @@
+{
+  "perbandingan_arsitektur_pytorch": [
+    {
+      "arsitektur": "LSTM",
+      "durasi_latih_detik": 53.86,
+      "val_signer4_akurasi": 0.98,
+      "val_signer4_f1": 0.9799,
+      "test_unseen_akurasi": 0.7667,
+      "test_unseen_precision": 0.8314,
+      "test_unseen_recall": 0.7667,
+      "test_unseen_f1": 0.7729
+    },
+    {
+      "arsitektur": "BiLSTM",
+      "durasi_latih_detik": 69.91,
+      "val_signer4_akurasi": 0.99,
+      "val_signer4_f1": 0.99,
+      "test_unseen_akurasi": 0.8333,
+      "test_unseen_precision": 0.8464,
+      "test_unseen_recall": 0.8333,
+      "test_unseen_f1": 0.8247
+    },
+    {
+      "arsitektur": "GRU",
+      "durasi_latih_detik": 88.69,
+      "val_signer4_akurasi": 0.98,
+      "val_signer4_f1": 0.9804,
+      "test_unseen_akurasi": 0.9667,
+      "test_unseen_precision": 0.969,
+      "test_unseen_recall": 0.9667,
+      "test_unseen_f1": 0.9666
+    },
+    {
+      "arsitektur": "Transformer_Encoder",
+      "durasi_latih_detik": 96.85,
+      "val_signer4_akurasi": 1.0,
+      "val_signer4_f1": 1.0,
+      "test_unseen_akurasi": 0.9333,
+      "test_unseen_precision": 0.9464,
+      "test_unseen_recall": 0.9333,
+      "test_unseen_f1": 0.9279
+    }
+  ],
+  "eksperimen_ctc_beam_search": {
+    "catatan_jujur": "Evaluasi dilakukan pada rangkaian gabungan antar-glos dari signer uji tak terlihat (signer5..7) untuk memvalidasi algoritma CTC & Beam Search karena belum ada korpus kalimat kontinu BISINDO publik beranotasi frame.",
+    "durasi_latih_detik": 30.37,
+    "jumlah_aliran_uji": 60,
+    "wer_greedy": 0.6797,
+    "ser_greedy": 0.9333,
+    "wer_beam_search_5": 0.4771,
+    "ser_beam_search_5": 0.8167
+  }
+}
