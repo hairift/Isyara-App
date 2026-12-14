@@ -1,0 +1,37 @@
+# Build & Gradle
+.gradle/
+build/
+**/build/
+local.properties
+*.apk
+!docs/rilis/*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing & Secrets (DILARANG mengunggah key atau rahasia ke repository)
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python & ML Temporary Cache
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+ml/datasets/data_mentah/
+ml/datasets/data_terproses/*.npz
+ml/runs/
+scratch/
+tmp/
+*.tmp

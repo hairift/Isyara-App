@@ -1,0 +1,42 @@
+MIT License (Kode Sumber Perangkat Lunak ISYARA)
+
+Copyright (c) 2026 Muhammad Arif Triyana (hairift@gmail.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+CATATAN PEMISAHAN LISENSI DATASET DAN BOBOT MODEL PIHAK KETIGA
+================================================================================
+
+Lisensi MIT di atas berlaku untuk kode sumber Android, skrip pelatihan Python,
+antarmuka pengguna, dan dokumentasi yang ditulis oleh Muhammad Arif Triyana.
+
+Aset model pra-latih dan dataset pihak ketiga yang dirujuk atau dibundel
+tunduk pada ketentuan lisensi asalnya masing-masing (lihat NOTICE.md):
+1. Model statis alfabet BISINDO A-Z dilatih dari dataset:
+   Indonesian Sign Language (BISINDO) Hand Sign Detection Dataset (Rhio Sutoyo)
+   Lisensi asal: MIT License.
+2. Model dinamis kata BISINDO 10 kelas dilatih dari dataset:
+   WL-BISINDO 10-Class Keypoints (sigawari / turunan WL-BISINDO BINUS University)
+   Lisensi asal: Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0).
+   Konsekuensi: Distribusi bobot model dinamis pra-latih tersebut hanya untuk
+   penggunaan non-komersial dan edukasi, kecuali dilatih ulang menggunakan
+   korpus berlisensi komersial (misalnya CC BY 4.0 atau rekaman mandiri).
+3. Berkas MediaPipe Task Bundle (holistic_landmarker.task, hand_landmarker.task)
+   dari Google LLC berlisensi Apache License 2.0.
