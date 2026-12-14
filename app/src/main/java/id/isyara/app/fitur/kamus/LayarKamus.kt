@@ -1,6 +1,8 @@
 package id.isyara.app.fitur.kamus
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -41,6 +43,7 @@ import id.isyara.app.domain.model.EntriKamus
 import id.isyara.app.domain.model.KategoriIsyarat
 import id.isyara.app.inti.desain.JenisStatusLabel
 import id.isyara.app.inti.desain.JudulBagianIsyara
+import id.isyara.app.inti.desain.KartuAnimasiGerakanIsyarat
 import id.isyara.app.inti.desain.KartuIsyara
 import id.isyara.app.inti.desain.LencanaStatusIsyara
 import id.isyara.app.inti.desain.TampilanStatusData
@@ -60,7 +63,8 @@ fun LayarKamus(
     onSimpanPencarian: (String) -> Unit,
     onBersihkanRiwayat: () -> Unit,
     onUbahFavorit: (String, Boolean) -> Unit,
-    onLatihDiKamera: (String, String) -> Unit
+    onLatihDiKamera: (String, String) -> Unit,
+    kurangiAnimasi: Boolean = false
 ) {
     var kategoriPilihan by remember { mutableStateOf<String>("SEMUA") }
     var entriDipilih by remember { mutableStateOf<EntriKamus?>(null) }
@@ -233,8 +237,17 @@ fun LayarKamus(
             onDismissRequest = { entriDipilih = null },
             title = { Text("${aktif.kata} (${aktif.bahasaIsyarat.namaTampil})") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(aktif.arti, style = MaterialTheme.typography.bodyLarge)
+                    KartuAnimasiGerakanIsyarat(
+                        kodeIsyarat = aktif.kodeModelDidukung ?: aktif.kata,
+                        kurangiAnimasi = kurangiAnimasi,
+                        tinggiKanvas = 175.dp,
+                        tampilkanSumber = false
+                    )
                     Text("Panduan Gerakan:", style = MaterialTheme.typography.titleMedium)
                     aktif.panduanVisual.forEachIndexed { idx, p ->
                         Text("${idx + 1}. $p", style = MaterialTheme.typography.bodyMedium)

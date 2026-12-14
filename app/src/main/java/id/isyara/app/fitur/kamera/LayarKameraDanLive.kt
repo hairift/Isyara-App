@@ -34,6 +34,8 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -72,6 +74,7 @@ import id.isyara.app.domain.model.StatusPelacakanKamera
 import id.isyara.app.domain.model.TipeModelAi
 import id.isyara.app.inti.desain.IndikatorKeyakinanAi
 import id.isyara.app.inti.desain.JenisStatusLabel
+import id.isyara.app.inti.desain.KartuAnimasiGerakanIsyarat
 import id.isyara.app.inti.desain.KartuIsyara
 import id.isyara.app.inti.desain.LencanaStatusIsyara
 import id.isyara.app.inti.desain.TombolSekunderIsyara
@@ -155,7 +158,11 @@ fun PratinjauKameraDenganOverlay(
     val konteks = LocalContext.current
     val pemilikSiklus = LocalLifecycleOwner.current
     val pengelolaKamera = remember { PengelolaKamera(konteks) }
-    val previewView = remember { PreviewView(konteks) }
+    val previewView = remember {
+        PreviewView(konteks).apply {
+            scaleType = PreviewView.ScaleType.FILL_CENTER
+        }
+    }
 
     LaunchedEffect(kameraDepan, aktifkanRekamVideo, kualitasFullHd) {
         val kualitas = if (kualitasFullHd) androidx.camera.video.Quality.FHD else androidx.camera.video.Quality.HD
@@ -190,6 +197,16 @@ fun PratinjauKameraDenganOverlay(
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = size.width
                 val h = size.height
+                val imgW = statusPelacakan.lebarFrame.coerceAtLeast(1).toFloat()
+                val imgH = statusPelacakan.tinggiFrame.coerceAtLeast(1).toFloat()
+                val skala = maxOf(w / imgW, h / imgH)
+                val offsetX = (w - imgW * skala) * 0.5f
+                val offsetY = (h - imgH * skala) * 0.5f
+
+                fun keOffset(x: Float, y: Float): Offset {
+                    val xVisual = if (kameraDepan) 1f - x else x
+                    return Offset(offsetX + xVisual * imgW * skala, offsetY + y * imgH * skala)
+                }
 
                 // Panduan area tengah bingkai agar posisi tangan tetap ideal.
                 drawRect(
@@ -201,21 +218,25 @@ fun PratinjauKameraDenganOverlay(
 
                 fun gambarTangan(titik: List<Pair<Float, Float>>, warnaTitik: Color) {
                     if (titik.size < 21) return
+                    val poinLayar = titik.map { keOffset(it.first, it.second) }
                     statusPelacakan.daftarKoneksiTangan.forEach { (a, b) ->
-                        val pa = titik[a]
-                        val pb = titik[b]
                         drawLine(
-                            color = warnaTitik.copy(alpha = 0.85f),
-                            start = Offset(pa.first * w, pa.second * h),
-                            end = Offset(pb.first * w, pb.second * h),
-                            strokeWidth = 4f
+                            color = warnaTitik.copy(alpha = 0.9f),
+                            start = poinLayar[a],
+                            end = poinLayar[b],
+                            strokeWidth = 5f
                         )
                     }
-                    titik.forEach { (x, y) ->
+                    poinLayar.forEachIndexed { idx, offset ->
+                        drawCircle(
+                            color = Color.White,
+                            radius = if (idx in setOf(0, 4, 8, 12, 16, 20)) 7.5f else 5.5f,
+                            center = offset
+                        )
                         drawCircle(
                             color = warnaTitik,
-                            radius = 5.5f,
-                            center = Offset(x * w, y * h)
+                            radius = if (idx in setOf(0, 4, 8, 12, 16, 20)) 5.5f else 4f,
+                            center = offset
                         )
                     }
                 }
@@ -223,7 +244,7 @@ fun PratinjauKameraDenganOverlay(
                 gambarTangan(statusPelacakan.titikTanganKiri, Color(0xFF38BDF8))
                 gambarTangan(statusPelacakan.titikTanganKanan, Color(0xFF60A5FA))
                 statusPelacakan.titikPoseAtas.forEach { (x, y) ->
-                    drawCircle(color = Color(0xFFE2E8F0), radius = 6f, center = Offset(x * w, y * h))
+                    drawCircle(color = Color(0xFFE2E8F0), radius = 6f, center = keOffset(x, y))
                 }
             }
         }
@@ -233,6 +254,7 @@ fun PratinjauKameraDenganOverlay(
 /**
  * Layar utama penerjemahan real-time ISYARA LIVE.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LayarIsyaraLive(
     statusUi: StatusUiKameraAi,
@@ -248,6 +270,8 @@ fun LayarIsyaraLive(
 ) {
     val konteks = LocalContext.current
     var pesanSalin by remember { mutableStateOf<String?>(null) }
+    var tampilPanduanGerak by remember { mutableStateOf(false) }
+    var kodeContohDipilih by remember { mutableStateOf("SAYA") }
 
     GerbangIzinKamera(
         judulAlasan = "ISYARA LIVE membutuhkan akses kamera untuk membaca gestur bahasa isyarat secara langsung."
@@ -304,8 +328,9 @@ fun LayarIsyaraLive(
                         .align(Alignment.TopStart)
                         .padding(10.dp)
                 ) {
+                    val statusPelacak = statusUi.statusPelacakan.pelacakAktif
                     Text(
-                        text = if (statusUi.sedangDijeda) "Dijeda" else "AI Memproses Luring",
+                        text = if (statusUi.sedangDijeda) "Dijeda" else "AI Luring | MediaPipe: $statusPelacak",
                         color = Color.White,
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -350,6 +375,7 @@ fun LayarIsyaraLive(
 
             // Panduan Aksesibilitas Kamera (Pencahayaan, Jarak, Tangan Terdeteksi)
             val jenisPanduan = when {
+                statusUi.statusPelacakan.galatPelacak != null -> JenisStatusLabel.GALAT
                 !statusUi.statusPelacakan.cahayaCukup -> JenisStatusLabel.GALAT
                 !statusUi.statusPelacakan.tanganKiriTerdeteksi && !statusUi.statusPelacakan.tanganKananTerdeteksi -> JenisStatusLabel.PERINGATAN
                 else -> JenisStatusLabel.SUKSES
@@ -454,6 +480,42 @@ fun LayarIsyaraLive(
             pesanSalin?.let {
                 LencanaStatusIsyara(teks = it, jenis = JenisStatusLabel.INFO)
             }
+
+            TombolSekunderIsyara(
+                teks = if (tampilPanduanGerak) "Sembunyikan Contoh Gerakan" else "Lihat Contoh Gerakan AI (A-Z / 10 Kata)",
+                ikon = if (tampilPanduanGerak) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                onClick = { tampilPanduanGerak = !tampilPanduanGerak },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            if (tampilPanduanGerak) {
+                val daftarContoh = if (statusUi.modeModel == TipeModelAi.DINAMIS_KATA) {
+                    listOf("SAYA", "BELAJAR", "TERIMA_KASIH", "MAAF", "MAKAN", "TEMAN", "APA", "SIAPA", "HARI", "TULI")
+                } else {
+                    ('A'..'Z').map { it.toString() }
+                }
+                if (kodeContohDipilih !in daftarContoh) {
+                    kodeContohDipilih = daftarContoh.first()
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    daftarContoh.forEach { kode ->
+                        FilterChip(
+                            selected = kodeContohDipilih == kode,
+                            onClick = { kodeContohDipilih = kode },
+                            label = { Text(kode.replace('_', ' ')) }
+                        )
+                    }
+                }
+                KartuAnimasiGerakanIsyarat(
+                    kodeIsyarat = kodeContohDipilih,
+                    kurangiAnimasi = preferensi.kurangiAnimasi,
+                    tinggiKanvas = 185.dp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
@@ -472,6 +534,7 @@ fun LayarLatihanAi(
     analisisFrame: (android.graphics.Bitmap, Int, Boolean, Float) -> Unit
 ) {
     val haptik = LocalHapticFeedback.current
+    var tampilContohGerakan by remember { mutableStateOf(true) }
     LaunchedEffect(statusUi.targetLatihanTercapai) {
         if (statusUi.targetLatihanTercapai && preferensi.umpanBalikGetar) {
             haptik.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -484,13 +547,19 @@ fun LayarLatihanAi(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Latihan Kamera AI: ${statusUi.targetLatihan}") },
+                title = { Text("Latihan Kamera AI: ${statusUi.targetLatihan.replace('_', ' ')}") },
                 navigationIcon = {
                     IconButton(onClick = onKembali) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali")
                     }
                 },
                 actions = {
+                    IconButton(onClick = { tampilContohGerakan = !tampilContohGerakan }) {
+                        Icon(
+                            imageVector = if (tampilContohGerakan) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            contentDescription = if (tampilContohGerakan) "Sembunyikan contoh gerakan" else "Tampilkan contoh gerakan"
+                        )
+                    }
                     IconButton(onClick = onBalikKamera) {
                         Icon(Icons.Rounded.Cameraswitch, contentDescription = "Ganti kamera")
                     }
@@ -521,6 +590,20 @@ fun LayarLatihanAi(
                         analisisFrame = analisisFrame,
                         modifier = Modifier.fillMaxSize()
                     )
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color(0xD9071324),
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(10.dp)
+                    ) {
+                        Text(
+                            text = "MediaPipe: ${statusUi.statusPelacakan.pelacakAktif} | LiteRT: ${if (statusUi.modelStatisSiap || statusUi.modelDinamisSiap) "Siap" else "Menyiapkan"}",
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
                 }
 
                 KartuIsyara(
@@ -533,16 +616,30 @@ fun LayarLatihanAi(
                     val eval = statusUi.hasilEvaluasiLatihan
                     LencanaStatusIsyara(
                         teks = when {
-                            statusUi.targetLatihanTercapai -> "Target '${statusUi.targetLatihan}' Berhasil (+15 XP)"
+                            statusUi.targetLatihanTercapai -> "Target '${statusUi.targetLatihan.replace('_', ' ')}' Berhasil (+15 XP)"
+                            statusUi.statusPelacakan.galatPelacak != null -> "Pelacak Kamera Bermasalah"
                             eval != null -> "Skor Pengukuran: ${eval.skorPersen}%"
-                            else -> "Siap Menilai Target '${statusUi.targetLatihan}'"
+                            else -> "Siap Menilai Target '${statusUi.targetLatihan.replace('_', ' ')}'"
                         },
-                        jenis = if (statusUi.targetLatihanTercapai) JenisStatusLabel.SUKSES else JenisStatusLabel.INFO
+                        jenis = when {
+                            statusUi.targetLatihanTercapai -> JenisStatusLabel.SUKSES
+                            statusUi.statusPelacakan.galatPelacak != null -> JenisStatusLabel.GALAT
+                            else -> JenisStatusLabel.INFO
+                        }
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = eval?.umpanBalik ?: statusUi.statusPelacakan.pesanPanduan,
                         style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
+                if (tampilContohGerakan) {
+                    KartuAnimasiGerakanIsyarat(
+                        kodeIsyarat = statusUi.targetLatihan,
+                        kurangiAnimasi = preferensi.kurangiAnimasi,
+                        tinggiKanvas = 185.dp,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 

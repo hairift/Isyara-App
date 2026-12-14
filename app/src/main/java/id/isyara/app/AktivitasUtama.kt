@@ -206,7 +206,8 @@ private fun AplikasiNavigasiIsyara(viewModelUtama: ViewModelUtama) {
                     onLatihanKamera = { target, tipe ->
                         navController.navigate(RuteNavigasi.keLatihanAi(target, tipe))
                     },
-                    onTandaiSelesai = viewModelPembelajaran::tandaiMateriSelesai
+                    onTandaiSelesai = viewModelPembelajaran::tandaiMateriSelesai,
+                    kurangiAnimasi = preferensi.kurangiAnimasi
                 )
             }
 
@@ -221,7 +222,8 @@ private fun AplikasiNavigasiIsyara(viewModelUtama: ViewModelUtama) {
                     onUbahFavorit = viewModelPembelajaran::ubahFavoritKamus,
                     onLatihDiKamera = { target, tipe ->
                         navController.navigate(RuteNavigasi.keLatihanAi(target, tipe))
-                    }
+                    },
+                    kurangiAnimasi = preferensi.kurangiAnimasi
                 )
             }
 

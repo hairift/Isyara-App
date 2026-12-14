@@ -1,6 +1,5 @@
 package id.isyara.app.fitur.pembelajaran
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,8 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,8 +50,10 @@ import id.isyara.app.domain.model.JenisSoalKuis
 import id.isyara.app.domain.model.MateriBelajar
 import id.isyara.app.domain.model.SoalKuis
 import id.isyara.app.domain.model.TingkatBelajar
+import id.isyara.app.domain.model.TipeModelAi
 import id.isyara.app.inti.desain.JenisStatusLabel
 import id.isyara.app.inti.desain.JudulBagianIsyara
+import id.isyara.app.inti.desain.KartuAnimasiGerakanIsyarat
 import id.isyara.app.inti.desain.KartuIsyara
 import id.isyara.app.inti.desain.LencanaStatusIsyara
 import id.isyara.app.inti.desain.TampilanStatusData
@@ -129,13 +128,15 @@ fun LayarAkademi(
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         TingkatBelajar.entries.forEach { tingkat ->
                             TombolSekunderIsyara(
                                 teks = tingkat.judul,
                                 ikon = Icons.Rounded.Quiz,
-                                onClick = { onMulaiKuis(tingkat) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onMulaiKuis(tingkat) }
                             )
                         }
                     }
@@ -208,13 +209,14 @@ fun LayarAkademi(
  * Layar detail materi lengkap dengan tujuan, ilustrasi vektor posisi sendi tangan, langkah gerakan,
  * catatan non-manual, dan tombol latihan kamera atau penyelesaian.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun LayarDetailMateri(
     materi: MateriBelajar?,
     onKembali: () -> Unit,
     onLatihanKamera: (String, String) -> Unit,
-    onTandaiSelesai: (String) -> Unit
+    onTandaiSelesai: (String) -> Unit,
+    kurangiAnimasi: Boolean = false
 ) {
     Scaffold(
         topBar = {
@@ -268,8 +270,51 @@ fun LayarDetailMateri(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Ilustrasi skematik landmark tangan edukatif untuk orientasi 21 titik sendi jari
-            IlustrasiSkemaTanganEdukasi(targetKode = materi.kodeGesturTarget ?: materi.kategori.label)
+            val daftarContohTersedia = remember(materi.id) {
+                when {
+                    materi.judul.contains("A - I") -> ('A'..'I').map { it.toString() }
+                    materi.judul.contains("J - R") -> ('J'..'R').map { it.toString() }
+                    materi.judul.contains("S - Z") -> ('S'..'Z').map { it.toString() }
+                    materi.judul.contains("Salam", ignoreCase = true) -> listOf("TERIMA_KASIH", "MAAF", "HARI")
+                    materi.judul.contains("Perkenalan", ignoreCase = true) -> listOf("SAYA", "SIAPA", "TEMAN")
+                    materi.judul.contains("Pendidikan", ignoreCase = true) -> listOf("BELAJAR", "APA")
+                    materi.judul.contains("Aktivitas", ignoreCase = true) -> listOf("MAKAN", "HARI")
+                    materi.kodeGesturTarget != null -> listOf(materi.kodeGesturTarget)
+                    else -> emptyList()
+                }
+            }
+            var kodePratinjauAktif by remember(materi.id) {
+                mutableStateOf(
+                    materi.kodeGesturTarget
+                        ?: daftarContohTersedia.firstOrNull()
+                        ?: materi.kategori.label
+                )
+            }
+
+            if (daftarContohTersedia.size > 1) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Pilih Huruf/Kata untuk Melihat Contoh Gerakan:", style = MaterialTheme.typography.titleMedium)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        daftarContohTersedia.forEach { kode ->
+                            FilterChip(
+                                selected = kodePratinjauAktif.equals(kode, ignoreCase = true),
+                                onClick = { kodePratinjauAktif = kode },
+                                label = { Text(kode.replace('_', ' ')) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Ilustrasi animasi gerakan & titik sendi BISINDO berbasis data nyata
+            KartuAnimasiGerakanIsyarat(
+                kodeIsyarat = kodePratinjauAktif,
+                kurangiAnimasi = kurangiAnimasi,
+                tinggiKanvas = 215.dp
+            )
 
             KartuIsyara(warnaLatar = MaterialTheme.colorScheme.primaryContainer) {
                 Text(
@@ -325,11 +370,21 @@ fun LayarDetailMateri(
                 )
             }
 
-            if (materi.kodeGesturTarget != null && materi.tipeTargetAi != null) {
+            val targetLatihAktif = if (daftarContohTersedia.contains(kodePratinjauAktif)) {
+                kodePratinjauAktif
+            } else {
+                materi.kodeGesturTarget
+            }
+            if (targetLatihAktif != null && (materi.tipeTargetAi != null || daftarContohTersedia.isNotEmpty())) {
+                val tipeAktif = if (targetLatihAktif.length == 1) {
+                    TipeModelAi.STATIS_ALFABET.name
+                } else {
+                    (materi.tipeTargetAi ?: TipeModelAi.DINAMIS_KATA).name
+                }
                 TombolUtamaIsyara(
-                    teks = "Latih '${materi.kodeGesturTarget}' di Kamera AI",
+                    teks = "Latih '${targetLatihAktif.replace('_', ' ')}' di Kamera AI",
                     ikon = Icons.Rounded.CameraAlt,
-                    onClick = { onLatihanKamera(materi.kodeGesturTarget, materi.tipeTargetAi.name) },
+                    onClick = { onLatihanKamera(targetLatihAktif, tipeAktif) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -341,60 +396,6 @@ fun LayarDetailMateri(
                 onClick = { onTandaiSelesai(materi.id) },
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-    }
-}
-
-/**
- * Ilustrasi vektor skematik 21 titik sendi tangan MediaPipe untuk membantu pemelajar
- * memahami titik acuan pergelangan, pangkal telapak, dan ujung jari di depan kamera.
- */
-@Composable
-private fun IlustrasiSkemaTanganEdukasi(targetKode: String) {
-    val warnaGaris = MaterialTheme.colorScheme.primary
-    val warnaTitik = MaterialTheme.colorScheme.secondary
-    val warnaLatar = MaterialTheme.colorScheme.surfaceVariant
-    val warnaTeks = MaterialTheme.colorScheme.onSurfaceVariant
-
-    KartuIsyara(warnaLatar = warnaLatar) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Canvas(modifier = Modifier.size(92.dp)) {
-                val w = size.width
-                val h = size.height
-                val pergelangan = Offset(w * 0.5f, h * 0.88f)
-                val jari = listOf(
-                    listOf(Offset(w * 0.34f, h * 0.72f), Offset(w * 0.22f, h * 0.56f), Offset(w * 0.16f, h * 0.42f)),
-                    listOf(Offset(w * 0.38f, h * 0.52f), Offset(w * 0.35f, h * 0.30f), Offset(w * 0.34f, h * 0.14f)),
-                    listOf(Offset(w * 0.50f, h * 0.49f), Offset(w * 0.50f, h * 0.24f), Offset(w * 0.50f, h * 0.08f)),
-                    listOf(Offset(w * 0.62f, h * 0.53f), Offset(w * 0.65f, h * 0.31f), Offset(w * 0.66f, h * 0.16f)),
-                    listOf(Offset(w * 0.72f, h * 0.60f), Offset(w * 0.78f, h * 0.42f), Offset(w * 0.82f, h * 0.28f))
-                )
-                jari.forEach { ruas ->
-                    var awal = pergelangan
-                    ruas.forEach { titik ->
-                        drawLine(warnaGaris, awal, titik, strokeWidth = 5f, cap = StrokeCap.Round)
-                        drawCircle(warnaTitik, radius = 5f, center = titik)
-                        awal = titik
-                    }
-                }
-                drawCircle(warnaGaris, radius = 7f, center = pergelangan)
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "Acuan Titik Sendi Tangan: $targetKode",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    "Pastikan pergelangan tangan serta kelima ujung jari tidak terpotong di tepi bingkai kamera.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = warnaTeks
-                )
-            }
         }
     }
 }
@@ -482,6 +483,11 @@ fun LayarKuis(
             Text(text = soal.pertanyaan, style = MaterialTheme.typography.titleLarge)
 
             if (soal.jenis == JenisSoalKuis.PRAKTIK_KAMERA) {
+                KartuAnimasiGerakanIsyarat(
+                    kodeIsyarat = soal.kodeGesturTarget,
+                    tinggiKanvas = 175.dp,
+                    tampilkanSumber = false
+                )
                 KartuIsyara {
                     Text("Petunjuk Gerakan:", style = MaterialTheme.typography.titleMedium)
                     Text(soal.petunjukVisual, style = MaterialTheme.typography.bodyMedium)

@@ -250,13 +250,14 @@ fun LayarBeranda(
                     onClick = onBukaAksesibilitas,
                     modifier = Modifier.weight(1f)
                 )
-                TombolSekunderIsyara(
-                    teks = "Luring",
-                    ikon = Icons.Rounded.Storage,
-                    onClick = onBukaPengelolaLuring,
-                    modifier = Modifier.weight(1f)
-                )
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            TombolSekunderIsyara(
+                teks = "Pengelola Paket & Model Luring",
+                ikon = Icons.Rounded.Storage,
+                onClick = onBukaPengelolaLuring,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         // Aktivitas Terbaru Terjemahan
