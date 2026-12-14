@@ -1,9 +1,12 @@
 package id.isyara.app
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import id.isyara.app.domain.model.BahasaIsyarat
 import id.isyara.app.domain.model.EntriKamus
 import id.isyara.app.domain.model.KategoriIsyarat
@@ -15,7 +18,11 @@ import id.isyara.app.fitur.beranda.LayarBeranda
 import id.isyara.app.fitur.kamus.LayarKamus
 import id.isyara.app.fitur.onboarding.LayarOnboarding
 import id.isyara.app.fitur.pengaturan.LayarAksesibilitas
+import id.isyara.app.inti.ai.MesinInferensiLiteRt
 import id.isyara.app.inti.desain.TemaIsyara
+import id.isyara.app.inti.visi.EkstraktorLandmarkMediaPipe
+import id.isyara.app.inti.visi.RepositoriAnimasiIsyarat
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -132,5 +139,28 @@ class UjiAntarmukaIsyara {
         }
         aturanCompose.onNodeWithText("Pratinjau Indikator Ramah Buta Warna").assertIsDisplayed()
         aturanCompose.onNodeWithText("Kontras Tinggi").assertIsDisplayed()
+    }
+
+    @Test
+    fun ujiInisialisasiMediaPipeDanLiteRtSertaAnimasiLuring() {
+        val konteks = ApplicationProvider.getApplicationContext<Context>()
+        val animasi = RepositoriAnimasiIsyarat.muatSemua(konteks)
+        assertEquals(36, animasi.size)
+
+        val mesin = MesinInferensiLiteRt(konteks)
+        mesin.pastikanSiap()
+        assertTrue("Model statis LiteRT harus terload", mesin.modelStatisTersedia())
+        assertTrue("Model dinamis LiteRT harus terload", mesin.modelDinamisTersedia())
+
+        val ekstraktor = EkstraktorLandmarkMediaPipe(konteks)
+        val tanganSiap = ekstraktor.inisialisasiPelacakTangan()
+        assertTrue("MediaPipe HandLandmarker gagal: ${ekstraktor.pesanGalatTangan}", tanganSiap)
+
+        val bitmapUji = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
+        val hasilTangan = ekstraktor.ekstrakTanganDariBitmap(bitmapUji, 128f)
+        assertEquals(null, hasilTangan.statusPelacakan.galatPelacak)
+
+        ekstraktor.tutup()
+        mesin.tutup()
     }
 }

@@ -13,10 +13,13 @@ import id.isyara.app.domain.usecase.EvaluasiLatihanKameraUseCase
 import id.isyara.app.domain.usecase.HitungRekomendasiBelajarUseCase
 import id.isyara.app.inti.ai.DekoderKalimatBisindo
 import id.isyara.app.inti.ai.PenghalusPrediksi
+import id.isyara.app.inti.visi.AnimasiIsyaratDto
 import id.isyara.app.inti.visi.FrameHolistikMentah
 import id.isyara.app.inti.visi.NormalisatorLandmark
 import id.isyara.app.inti.visi.PenyanggaSekuensTemporal
 import id.isyara.app.inti.visi.TitikLandmark
+import kotlinx.serialization.json.Json
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -186,6 +189,30 @@ class UjiUnitIsyara {
         soal.forEach { s ->
             assertEquals(4, s.pilihanJawaban.size)
             assertNotNull(s.pilihanJawaban.getOrNull(s.indeksJawabanBenar))
+        }
+    }
+
+    @Test
+    fun ujiAsetAnimasiBisindoLengkapDanValid() {
+        val kandidat = listOf(
+            File("src/main/assets/data/animasi_isyarat_bisindo.json"),
+            File("app/src/main/assets/data/animasi_isyarat_bisindo.json")
+        ).firstOrNull { it.exists() }
+        assertNotNull("Berkas animasi_isyarat_bisindo.json harus tersedia di assets", kandidat)
+        val peta = Json { ignoreUnknownKeys = true }
+            .decodeFromString<Map<String, AnimasiIsyaratDto>>(kandidat!!.readText())
+
+        assertEquals(36, peta.size)
+        ('A'..'Z').forEach { huruf ->
+            val dto = peta[huruf.toString()]
+            assertNotNull("Animasi huruf $huruf harus ada", dto)
+            assertTrue(dto!!.frames.isNotEmpty())
+        }
+        listOf("APA", "BELAJAR", "HARI", "MAAF", "MAKAN", "SAYA", "SIAPA", "TEMAN", "TERIMA_KASIH", "TULI").forEach { kata ->
+            val dto = peta[kata]
+            assertNotNull("Animasi kata $kata harus ada", dto)
+            assertTrue(dto!!.dinamis)
+            assertTrue("Animasi kata $kata minimal 12 keyframe", dto.frames.size >= 12)
         }
     }
 }
