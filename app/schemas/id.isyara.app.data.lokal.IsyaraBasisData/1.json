@@ -1,0 +1,505 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "ac3170aca1fc89b37c1d0b280fa7278c",
+    "entities": [
+      {
+        "tableName": "entitas_materi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `judul` TEXT NOT NULL, `kategori` TEXT NOT NULL, `tingkat` TEXT NOT NULL, `bahasa_isyarat` TEXT NOT NULL, `deskripsi` TEXT NOT NULL, `tujuan_pembelajaran` TEXT NOT NULL, `langkah_gerakan_json` TEXT NOT NULL, `catatan_non_manual` TEXT NOT NULL, `contoh_penggunaan` TEXT NOT NULL, `target_gestur_kode` TEXT, `tipe_target_ai` TEXT, `urutan` INTEGER NOT NULL, `durasi_menit` INTEGER NOT NULL, `selesai` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "judul",
+            "columnName": "judul",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kategori",
+            "columnName": "kategori",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tingkat",
+            "columnName": "tingkat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bahasaIsyarat",
+            "columnName": "bahasa_isyarat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deskripsi",
+            "columnName": "deskripsi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tujuanPembelajaran",
+            "columnName": "tujuan_pembelajaran",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "langkahGerakanJson",
+            "columnName": "langkah_gerakan_json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "catatanNonManual",
+            "columnName": "catatan_non_manual",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contohPenggunaan",
+            "columnName": "contoh_penggunaan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetGesturKode",
+            "columnName": "target_gestur_kode",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tipeTargetAi",
+            "columnName": "tipe_target_ai",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "urutan",
+            "columnName": "urutan",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durasiMenit",
+            "columnName": "durasi_menit",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "selesai",
+            "columnName": "selesai",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entitas_kamus",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `kata` TEXT NOT NULL, `kategori` TEXT NOT NULL, `bahasa_isyarat` TEXT NOT NULL, `arti` TEXT NOT NULL, `variasi_regional` TEXT NOT NULL, `contoh_kalimat` TEXT NOT NULL, `panduan_visual_json` TEXT NOT NULL, `kode_model_didukung` TEXT, `tipe_model_didukung` TEXT, `favorit` INTEGER NOT NULL, `terakhir_dilihat` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kata",
+            "columnName": "kata",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kategori",
+            "columnName": "kategori",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bahasaIsyarat",
+            "columnName": "bahasa_isyarat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "arti",
+            "columnName": "arti",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "variasiRegional",
+            "columnName": "variasi_regional",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contohKalimat",
+            "columnName": "contoh_kalimat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "panduanVisualJson",
+            "columnName": "panduan_visual_json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kodeModelDidukung",
+            "columnName": "kode_model_didukung",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tipeModelDidukung",
+            "columnName": "tipe_model_didukung",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "favorit",
+            "columnName": "favorit",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "terakhirDilihat",
+            "columnName": "terakhir_dilihat",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entitas_riwayat_pencarian",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kueri` TEXT NOT NULL, `waktu_epoch` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kueri",
+            "columnName": "kueri",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "waktuEpoch",
+            "columnName": "waktu_epoch",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entitas_progres_kuis",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `judul_kuis` TEXT NOT NULL, `tingkat` TEXT NOT NULL, `skor_persen` INTEGER NOT NULL, `jumlah_benar` INTEGER NOT NULL, `jumlah_soal` INTEGER NOT NULL, `waktu_epoch` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "judulKuis",
+            "columnName": "judul_kuis",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tingkat",
+            "columnName": "tingkat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "skorPersen",
+            "columnName": "skor_persen",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jumlahBenar",
+            "columnName": "jumlah_benar",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jumlahSoal",
+            "columnName": "jumlah_soal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "waktuEpoch",
+            "columnName": "waktu_epoch",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entitas_pencapaian",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `judul` TEXT NOT NULL, `deskripsi` TEXT NOT NULL, `target_nilai` INTEGER NOT NULL, `nilai_saat_ini` INTEGER NOT NULL, `terbuka` INTEGER NOT NULL, `waktu_terbuka` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "judul",
+            "columnName": "judul",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deskripsi",
+            "columnName": "deskripsi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetNilai",
+            "columnName": "target_nilai",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nilaiSaatIni",
+            "columnName": "nilai_saat_ini",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "terbuka",
+            "columnName": "terbuka",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "waktuTerbuka",
+            "columnName": "waktu_terbuka",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entitas_riwayat_terjemahan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `teks_glos` TEXT NOT NULL, `teks_kalimat` TEXT NOT NULL, `rata_confidence` REAL NOT NULL, `sumber_layar` TEXT NOT NULL, `waktu_epoch` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teksGlos",
+            "columnName": "teks_glos",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teksKalimat",
+            "columnName": "teks_kalimat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rataConfidence",
+            "columnName": "rata_confidence",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sumberLayar",
+            "columnName": "sumber_layar",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "waktuEpoch",
+            "columnName": "waktu_epoch",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entitas_video_rekaman",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `judul` TEXT NOT NULL, `jalur_berkas_mp4` TEXT NOT NULL, `jalur_subtitle_srt` TEXT, `durasi_ms` INTEGER NOT NULL, `lebar` INTEGER NOT NULL, `tinggi` INTEGER NOT NULL, `waktu_epoch` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "judul",
+            "columnName": "judul",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jalurBerkasMp4",
+            "columnName": "jalur_berkas_mp4",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jalurSubtitleSrt",
+            "columnName": "jalur_subtitle_srt",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "durasiMs",
+            "columnName": "durasi_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lebar",
+            "columnName": "lebar",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tinggi",
+            "columnName": "tinggi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "waktuEpoch",
+            "columnName": "waktu_epoch",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entitas_paket_luring",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `nama_paket` TEXT NOT NULL, `jenis` TEXT NOT NULL, `versi` TEXT NOT NULL, `ukuran_byte` INTEGER NOT NULL, `jalur_aset` TEXT NOT NULL, `terpasang` INTEGER NOT NULL, `status_lisensi` TEXT NOT NULL, `terakhir_diperbarui` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "namaPaket",
+            "columnName": "nama_paket",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jenis",
+            "columnName": "jenis",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "versi",
+            "columnName": "versi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ukuranByte",
+            "columnName": "ukuran_byte",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jalurAset",
+            "columnName": "jalur_aset",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "terpasang",
+            "columnName": "terpasang",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "statusLisensi",
+            "columnName": "status_lisensi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "terakhirDiperbarui",
+            "columnName": "terakhir_diperbarui",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ac3170aca1fc89b37c1d0b280fa7278c')"
+    ]
+  }
+}

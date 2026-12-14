@@ -1,0 +1,6 @@
+<resources>
+    <style name="TemaIsyara" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/latar_splash</item>
+        <item name="android:statusBarColor">@color/biru_navy_utama</item>
+    </style>
+</resources>
