@@ -51,6 +51,8 @@ data class StatusUiKameraAi(
     val kalimatTerangkai: String = "",
     val modelStatisSiap: Boolean = false,
     val modelDinamisSiap: Boolean = false,
+    val pelacakTanganSiap: Boolean = false,
+    val pesanGalatMediaPipe: String? = null,
     val targetLatihan: String = "SAYA",
     val hasilEvaluasiLatihan: EvaluasiLatihanKameraUseCase.HasilEvaluasiLatihan? = null,
     val targetLatihanTercapai: Boolean = false,
@@ -100,10 +102,13 @@ class ViewModelKameraAi @Inject constructor(
             // Tunda sesaat agar render awal Splash dan Onboarding tetap responsif di perangkat rendah.
             delay(1_800L)
             mesinInferensi.pastikanSiap()
+            val tanganOk = ekstraktorLandmark.siapkanPelacakAwal()
             _statusUi.update {
                 it.copy(
                     modelStatisSiap = mesinInferensi.modelStatisTersedia(),
-                    modelDinamisSiap = mesinInferensi.modelDinamisTersedia()
+                    modelDinamisSiap = mesinInferensi.modelDinamisTersedia(),
+                    pelacakTanganSiap = tanganOk,
+                    pesanGalatMediaPipe = ekstraktorLandmark.pesanGalatTangan
                 )
             }
         }
@@ -189,15 +194,27 @@ class ViewModelKameraAi @Inject constructor(
         val kondisi = _statusUi.value
         if (kondisi.sedangDijeda) return
 
-        val bitmapTerarah = ekstraktorLandmark.putarDanCerminkanBitmap(bitmap, rotasiDerajat, cerminHorizontal)
-        val hasilEkstraksi = if (kondisi.modeModel == TipeModelAi.DINAMIS_KATA) {
-            ekstraktorLandmark.ekstrakHolistikDariBitmap(bitmapTerarah, rataLuminansi)
-        } else {
-            ekstraktorLandmark.ekstrakTanganDariBitmap(bitmapTerarah, rataLuminansi)
+        val bitmapTerarah = ekstraktorLandmark.putarBitmapUntukAnalisis(bitmap, rotasiDerajat)
+        val hasilEkstraksi = try {
+            if (kondisi.modeModel == TipeModelAi.DINAMIS_KATA) {
+                ekstraktorLandmark.ekstrakHolistikDariBitmap(bitmapTerarah, rataLuminansi)
+            } else {
+                ekstraktorLandmark.ekstrakTanganDariBitmap(bitmapTerarah, rataLuminansi)
+            }
+        } finally {
+            if (bitmapTerarah !== bitmap && !bitmapTerarah.isRecycled) {
+                bitmapTerarah.recycle()
+            }
         }
 
         val pelacakan = hasilEkstraksi.statusPelacakan
-        _statusUi.update { it.copy(statusPelacakan = pelacakan) }
+        _statusUi.update {
+            it.copy(
+                statusPelacakan = pelacakan,
+                pelacakTanganSiap = pelacakan.galatPelacak == null && pelacakan.pelacakAktif != "Gagal",
+                pesanGalatMediaPipe = pelacakan.galatPelacak
+            )
+        }
 
         val adaTangan = pelacakan.tanganKiriTerdeteksi || pelacakan.tanganKananTerdeteksi
         if (!adaTangan) return

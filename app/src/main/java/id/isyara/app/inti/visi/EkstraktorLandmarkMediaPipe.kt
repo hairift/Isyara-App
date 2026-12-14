@@ -3,6 +3,7 @@ package id.isyara.app.inti.visi
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.util.Log
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
@@ -23,12 +24,22 @@ class EkstraktorLandmarkMediaPipe @Inject constructor(
     private var pelacakTangan: HandLandmarker? = null
     private var pelacakHolistik: HolisticLandmarker? = null
 
+    @Volatile
+    var pesanGalatTangan: String? = null
+        private set
+
+    @Volatile
+    var pesanGalatHolistik: String? = null
+        private set
+
     data class HasilEkstraksiFrame(
         val frameMentah: FrameHolistikMentah,
         val statusPelacakan: StatusPelacakanKamera
     )
 
     companion object {
+        private const val TAG = "IsyaraMediaPipe"
+
         val KONEKSI_TANGAN_21: List<Pair<Int, Int>> = listOf(
             0 to 1, 1 to 2, 2 to 3, 3 to 4,
             0 to 5, 5 to 6, 6 to 7, 7 to 8,
@@ -41,49 +52,87 @@ class EkstraktorLandmarkMediaPipe @Inject constructor(
     @Synchronized
     fun inisialisasiPelacakTangan(): Boolean {
         if (pelacakTangan != null) return true
-        return runCatching {
+        return try {
             val opsi = HandLandmarker.HandLandmarkerOptions.builder()
                 .setBaseOptions(BaseOptions.builder().setModelAssetPath("models/hand_landmarker.task").build())
                 .setRunningMode(RunningMode.IMAGE)
                 .setNumHands(2)
-                .setMinHandDetectionConfidence(0.45f)
-                .setMinHandPresenceConfidence(0.45f)
-                .setMinTrackingConfidence(0.45f)
+                .setMinHandDetectionConfidence(0.35f)
+                .setMinHandPresenceConfidence(0.35f)
+                .setMinTrackingConfidence(0.35f)
                 .build()
             pelacakTangan = HandLandmarker.createFromOptions(konteks, opsi)
+            pesanGalatTangan = null
+            Log.i(TAG, "HandLandmarker berhasil dimuat secara luring.")
             true
-        }.getOrDefault(false)
+        } catch (galat: Throwable) {
+            pesanGalatTangan = "${galat.javaClass.simpleName}: ${galat.message ?: "gagal inisialisasi"}"
+            Log.e(TAG, "Gagal memuat HandLandmarker: $pesanGalatTangan", galat)
+            false
+        }
     }
 
     @Synchronized
     fun inisialisasiPelacakHolistik(): Boolean {
         if (pelacakHolistik != null) return true
-        return runCatching {
+        return try {
             val opsi = HolisticLandmarker.HolisticLandmarkerOptions.builder()
                 .setBaseOptions(BaseOptions.builder().setModelAssetPath("models/holistic_landmarker.task").build())
                 .setRunningMode(RunningMode.IMAGE)
-                .setMinFaceDetectionConfidence(0.45f)
-                .setMinPoseDetectionConfidence(0.45f)
-                .setMinHandLandmarksConfidence(0.45f)
+                .setMinFaceDetectionConfidence(0.40f)
+                .setMinPoseDetectionConfidence(0.35f)
+                .setMinHandLandmarksConfidence(0.35f)
                 .build()
             pelacakHolistik = HolisticLandmarker.createFromOptions(konteks, opsi)
+            pesanGalatHolistik = null
+            Log.i(TAG, "HolisticLandmarker berhasil dimuat secara luring.")
             true
-        }.getOrDefault(false)
+        } catch (galat: Throwable) {
+            pesanGalatHolistik = "${galat.javaClass.simpleName}: ${galat.message ?: "gagal inisialisasi"}"
+            Log.e(TAG, "Gagal memuat HolisticLandmarker (fallback ke HandLandmarker): $pesanGalatHolistik", galat)
+            false
+        }
     }
 
     /**
-     * Mengekstrak landmark tangan untuk mode statis alfabet (atau jatuh ke pelacak tangan bila holistik belum siap).
+     * Memastikan pelacak tangan utama siap sebelum frame pertama masuk.
      */
-    fun ekstrakTanganDariBitmap(bitmap: Bitmap, rataLuminansi: Float): HasilEkstraksiFrame {
+    fun siapkanPelacakAwal(): Boolean = inisialisasiPelacakTangan()
+
+    /**
+     * Mengekstrak landmark tangan untuk mode statis alfabet (atau fallback bila holistik gagal dimuat).
+     */
+    fun ekstrakTanganDariBitmap(
+        bitmap: Bitmap,
+        rataLuminansi: Float,
+        modeFallback: Boolean = false
+    ): HasilEkstraksiFrame {
         val siap = inisialisasiPelacakTangan()
         if (!siap || pelacakTangan == null) {
-            return hasilKosong(rataLuminansi, "Model pelacak tangan belum siap di perangkat.")
+            val detail = pesanGalatTangan?.let { " ($it)" }.orEmpty()
+            return hasilKosong(
+                luminansi = rataLuminansi,
+                pesan = "Pelacak tangan MediaPipe gagal dimuat di perangkat$detail.",
+                lebarFrame = bitmap.width,
+                tinggiFrame = bitmap.height,
+                pelacakAktif = "Gagal",
+                galat = pesanGalatTangan
+            )
         }
 
         val gambarMp = BitmapImageBuilder(bitmap).build()
-        val hasil = pelacakTangan?.detect(gambarMp)
-        val daftarTangan = hasil?.landmarks().orEmpty()
-        val labelTangan = hasil?.handedness().orEmpty()
+        val hasil = runCatching { pelacakTangan?.detect(gambarMp) }.onFailure {
+            Log.w(TAG, "Deteksi HandLandmarker melewatkan 1 frame: ${it.message}")
+        }.getOrNull() ?: return hasilKosong(
+            luminansi = rataLuminansi,
+            pesan = "Memproses ulang frame kamera...",
+            lebarFrame = bitmap.width,
+            tinggiFrame = bitmap.height,
+            pelacakAktif = if (modeFallback) "Tangan (Cadangan)" else "Tangan"
+        )
+
+        val daftarTangan = hasil.landmarks().orEmpty()
+        val labelTangan = hasil.handedness().orEmpty()
 
         var kiri: List<TitikLandmark> = emptyList()
         var kanan: List<TitikLandmark> = emptyList()
@@ -104,7 +153,10 @@ class EkstraktorLandmarkMediaPipe @Inject constructor(
             kiri = kiri,
             kanan = kanan,
             wajah = emptyList(),
-            rataLuminansi = rataLuminansi
+            rataLuminansi = rataLuminansi,
+            lebarFrame = bitmap.width,
+            tinggiFrame = bitmap.height,
+            pelacakAktif = if (modeFallback) "Tangan (Cadangan)" else "Tangan"
         )
     }
 
@@ -113,11 +165,12 @@ class EkstraktorLandmarkMediaPipe @Inject constructor(
      */
     fun ekstrakHolistikDariBitmap(bitmap: Bitmap, rataLuminansi: Float): HasilEkstraksiFrame {
         if (!inisialisasiPelacakHolistik() || pelacakHolistik == null) {
-            return ekstrakTanganDariBitmap(bitmap, rataLuminansi)
+            return ekstrakTanganDariBitmap(bitmap, rataLuminansi, modeFallback = true)
         }
         val gambarMp = BitmapImageBuilder(bitmap).build()
-        val hasil = pelacakHolistik?.detect(gambarMp)
-            ?: return hasilKosong(rataLuminansi, "Frame belum menghasilkan deteksi holistik.")
+        val hasil = runCatching { pelacakHolistik?.detect(gambarMp) }.onFailure {
+            Log.w(TAG, "Deteksi HolisticLandmarker gagal pada frame: ${it.message}")
+        }.getOrNull() ?: return ekstrakTanganDariBitmap(bitmap, rataLuminansi, modeFallback = true)
 
         val posePenuh = hasil.poseLandmarks()
         val poseAtas12 = if (posePenuh.size > 22) {
@@ -147,7 +200,16 @@ class EkstraktorLandmarkMediaPipe @Inject constructor(
             emptyList()
         }
 
-        return susunHasil(poseAtas12, kiri, kanan, wajah68, rataLuminansi)
+        return susunHasil(
+            pose = poseAtas12,
+            kiri = kiri,
+            kanan = kanan,
+            wajah = wajah68,
+            rataLuminansi = rataLuminansi,
+            lebarFrame = bitmap.width,
+            tinggiFrame = bitmap.height,
+            pelacakAktif = "Holistik"
+        )
     }
 
     private fun susunHasil(
@@ -155,22 +217,25 @@ class EkstraktorLandmarkMediaPipe @Inject constructor(
         kiri: List<TitikLandmark>,
         kanan: List<TitikLandmark>,
         wajah: List<TitikLandmark>,
-        rataLuminansi: Float
+        rataLuminansi: Float,
+        lebarFrame: Int,
+        tinggiFrame: Int,
+        pelacakAktif: String
     ): HasilEkstraksiFrame {
         val kiriAda = kiri.size >= 21
         val kananAda = kanan.size >= 21
-        val cahayaCukup = rataLuminansi >= 48f
+        val cahayaCukup = rataLuminansi >= 42f
 
         val semuaTitikTangan = kiri + kanan
         val diDalamBingkai = semuaTitikTangan.isEmpty() || semuaTitikTangan.all {
-            it.x in 0.03f..0.97f && it.y in 0.03f..0.97f
+            it.x in 0.02f..0.98f && it.y in 0.02f..0.98f
         }
 
         val pesan = when {
             !cahayaCukup -> "Pencahayaan terlalu gelap. Hadapkan wajah dan tangan ke sumber cahaya."
             !kiriAda && !kananAda -> "Tangan belum terdeteksi. Angkat tangan di depan dada agar masuk bingkai."
             !diDalamBingkai -> "Sebagian jari terlalu dekat tepi layar. Mundur sedikit untuk jarak ideal."
-            else -> "Landmark terdeteksi stabil. Siap memproses bahasa isyarat."
+            else -> "Landmark terdeteksi stabil ($pelacakAktif). Siap membaca bahasa isyarat."
         }
 
         return HasilEkstraksiFrame(
@@ -187,26 +252,41 @@ class EkstraktorLandmarkMediaPipe @Inject constructor(
                 titikTanganKiri = kiri.map { it.x to it.y },
                 titikTanganKanan = kanan.map { it.x to it.y },
                 titikPoseAtas = pose.map { it.x to it.y },
-                daftarKoneksiTangan = KONEKSI_TANGAN_21
+                daftarKoneksiTangan = KONEKSI_TANGAN_21,
+                lebarFrame = lebarFrame,
+                tinggiFrame = tinggiFrame,
+                pelacakAktif = pelacakAktif,
+                galatPelacak = null
             )
         )
     }
 
-    private fun hasilKosong(luminansi: Float, pesan: String) = HasilEkstraksiFrame(
+    private fun hasilKosong(
+        luminansi: Float,
+        pesan: String,
+        lebarFrame: Int,
+        tinggiFrame: Int,
+        pelacakAktif: String,
+        galat: String? = null
+    ) = HasilEkstraksiFrame(
         frameMentah = FrameHolistikMentah(emptyList(), emptyList(), emptyList(), emptyList()),
         statusPelacakan = StatusPelacakanKamera(
-            cahayaCukup = luminansi >= 48f,
+            cahayaCukup = luminansi >= 42f,
             rataLuminansi = luminansi,
-            pesanPanduan = pesan
+            pesanPanduan = pesan,
+            lebarFrame = lebarFrame,
+            tinggiFrame = tinggiFrame,
+            pelacakAktif = pelacakAktif,
+            galatPelacak = galat
         )
     )
 
-    fun putarDanCerminkanBitmap(sumber: Bitmap, rotasiDerajat: Int, cerminHorizontal: Boolean): Bitmap {
-        if (rotasiDerajat == 0 && !cerminHorizontal) return sumber
-        val matriks = Matrix().apply {
-            if (rotasiDerajat != 0) postRotate(rotasiDerajat.toFloat())
-            if (cerminHorizontal) postScale(-1f, 1f, sumber.width / 2f, sumber.height / 2f)
-        }
+    /**
+     * Memutar bitmap agar tegak sesuai orientasi sensor tanpa mencerminkannya agar lateralitas tangan AI identik data latih.
+     */
+    fun putarBitmapUntukAnalisis(sumber: Bitmap, rotasiDerajat: Int): Bitmap {
+        if (rotasiDerajat == 0) return sumber
+        val matriks = Matrix().apply { postRotate(rotasiDerajat.toFloat()) }
         return Bitmap.createBitmap(sumber, 0, 0, sumber.width, sumber.height, matriks, true)
     }
 

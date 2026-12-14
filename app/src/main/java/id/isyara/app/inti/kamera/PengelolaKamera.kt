@@ -60,6 +60,7 @@ class PengelolaKamera(
                 runCatching { penyedia.hasCamera(pemilihCadangan) }.getOrDefault(false) -> pemilihCadangan
                 else -> return@addListener
             }
+            val kameraDepanAktual = pemilih == CameraSelector.DEFAULT_FRONT_CAMERA
 
             val preview = Preview.Builder().build().also {
                 it.surfaceProvider = tampilanPreview.surfaceProvider
@@ -82,10 +83,15 @@ class PengelolaKamera(
 
             analisis.setAnalyzer(eksekutorAnalisis) { proxy ->
                 try {
-                    val bitmap = proxy.toBitmap()
+                    val bitmapMentah = proxy.toBitmap()
+                    val bitmapSiap = if (bitmapMentah.config != Bitmap.Config.ARGB_8888) {
+                        bitmapMentah.copy(Bitmap.Config.ARGB_8888, false).also { bitmapMentah.recycle() }
+                    } else {
+                        bitmapMentah
+                    }
                     val rataLuminansi = hitungRataLuminansi(proxy)
                     val rotasi = proxy.imageInfo.rotationDegrees
-                    analisisFrame(bitmap, rotasi, kameraDepan, rataLuminansi)
+                    analisisFrame(bitmapSiap, rotasi, kameraDepanAktual, rataLuminansi)
                 } finally {
                     proxy.close()
                 }
@@ -119,21 +125,27 @@ class PengelolaKamera(
     fun dukungFlash(): Boolean = kameraAktif?.cameraInfo?.hasFlashUnit() == true
 
     private fun hitungRataLuminansi(proxy: ImageProxy): Float {
-        val buffer = proxy.planes.firstOrNull()?.buffer ?: return 128f
+        val bidang = proxy.planes
+        val buffer = bidang.firstOrNull()?.buffer ?: return 128f
         val duplikat = buffer.duplicate()
         duplikat.rewind()
         val totalByte = duplikat.remaining()
         if (totalByte < 4) return 128f
-        // Ambil sampel setiap 64 piksel agar beban CPU sangat ringan.
-        val langkah = 64 * 4
+        val modeYuv = bidang.size >= 3
+        val langkah = if (modeYuv) 64 else 64 * 4
         var jumlah = 0f
         var cacah = 0
         var idx = 0
-        while (idx + 2 < totalByte) {
-            val r = duplikat.get(idx).toInt() and 0xFF
-            val g = duplikat.get(idx + 1).toInt() and 0xFF
-            val b = duplikat.get(idx + 2).toInt() and 0xFF
-            jumlah += (0.299f * r + 0.587f * g + 0.114f * b)
+        while (idx + (if (modeYuv) 0 else 2) < totalByte) {
+            val luma = if (modeYuv) {
+                (duplikat.get(idx).toInt() and 0xFF).toFloat()
+            } else {
+                val r = duplikat.get(idx).toInt() and 0xFF
+                val g = duplikat.get(idx + 1).toInt() and 0xFF
+                val b = duplikat.get(idx + 2).toInt() and 0xFF
+                0.299f * r + 0.587f * g + 0.114f * b
+            }
+            jumlah += luma
             cacah++
             idx += langkah
         }

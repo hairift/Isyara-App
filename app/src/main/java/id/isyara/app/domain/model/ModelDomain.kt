@@ -166,7 +166,11 @@ data class StatusPelacakanKamera(
     val titikTanganKiri: List<Pair<Float, Float>> = emptyList(),
     val titikTanganKanan: List<Pair<Float, Float>> = emptyList(),
     val titikPoseAtas: List<Pair<Float, Float>> = emptyList(),
-    val daftarKoneksiTangan: List<Pair<Int, Int>> = emptyList()
+    val daftarKoneksiTangan: List<Pair<Int, Int>> = emptyList(),
+    val lebarFrame: Int = 480,
+    val tinggiFrame: Int = 640,
+    val pelacakAktif: String = "Menyiapkan",
+    val galatPelacak: String? = null
 )
 
 /**
